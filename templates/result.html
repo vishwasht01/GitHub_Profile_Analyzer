@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>GitHub Profile Analysis</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<div class="container">
+
+    <!-- Profile Section -->
+    <div class="profile-card">
+        <img src="{{ data['avatar_url'] }}" alt="Profile Image">
+        <div class="profile-details">
+            <h2>{{ data['name'] or data['login'] }}</h2>
+            <p><b>Username:</b> {{ data['login'] }}</p>
+            <p><b>Bio:</b> {{ data['bio'] or 'No bio' }}</p>
+            <p><b>Location:</b> {{ data['location'] or 'Not specified' }}</p>
+            <p><b>Followers:</b> <b>{{ data['followers'] }}</b></p>
+            <p><b>Public Repositories:</b> <b>{{ data['public_repos'] }}</b></p>
+        </div>
+    </div>
+
+    <!-- Repositories, Charts, Table, and Score go here as before... -->
+    <!-- (copy sections from previously supplied HTML) -->
+
+    <!-- Stats Section -->
+    <section>
+        <h3 class="section-title">Repositories Overview</h3>
+        <div class="stats-row">
+            <div class="stat-card"><b>{{ stats['total_stars'] }}</b><br> Total Stars</div>
+            <div class="stat-card"><b>{{ stats['total_forks'] }}</b><br> Total Forks</div>
+        </div>
+        <h4 class="section-title" style="margin-bottom:10px;">Languages Used:</h4>
+        <div>
+            {% for lang, count in stats['languages'].items() %}
+                <span style="margin-right:18px; color:#484b6a;">
+                    <b>{{ lang }}</b>: {{ count }}
+                </span>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section>
+        <h3 class="section-title">Repository Visualizations</h3>
+        <div class="charts-container">
+            <canvas id="starsChart"></canvas>
+            <canvas id="forksChart"></canvas>
+            <canvas id="languagesChart"></canvas>
+        </div>
+    </section>
+
+    <section>
+        <h3 class="section-title">Repository Details</h3>
+        <table>
+            <tr>
+                <th>Repository Name</th>
+                <th>Stars</th>
+                <th>Forks</th>
+                <th>Language</th>
+                <th>Last Updated</th>
+                <th>Link</th>
+            </tr>
+            {% for repo in repos %}
+            <tr>
+                <td>{{ repo.name }}</td>
+                <td>{{ repo.stargazers_count }}</td>
+                <td>{{ repo.forks_count }}</td>
+                <td>{{ repo.language or "N/A" }}</td>
+                <td>{{ repo.updated_at[:10] }}</td>
+                <td><a href="{{ repo.html_url }}" target="_blank" style="color:#4F8CC9;font-weight:bold;">View</a></td>
+            </tr>
+            {% endfor %}
+        </table>
+    </section>
+
+    <div class="score-section" id="score">
+        <h2>Profile Score: {{ score }}</h2>
+        <p>This score is based on your stars, forks, followers, and repository count.</p>
+    </div>
+
+</div>
+
+<!-- Pass data for JavaScript graphs -->
+<script>
+    const repoNames = {{ repos | map(attribute='name') | list | tojson }};
+    const repoStars = {{ repos | map(attribute='stargazers_count') | list | tojson }};
+    const repoForks = {{ repos | map(attribute='forks_count') | list | tojson }};
+    const langLabels = {{ stats['languages'].keys() | list | tojson }};
+    const langCounts = {{ stats['languages'].values() | list | tojson }};
+</script>
+<script src="{{ url_for('static', filename='result.js') }}"></script>
+</body>
+</html>

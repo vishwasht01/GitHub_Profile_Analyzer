@@ -8,7 +8,8 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
-<div class="container">
+
+<div class="container results-container">
 
     <!-- Profile Section -->
     <div class="profile-card">
@@ -16,6 +17,13 @@
         <div class="profile-details">
             <h2>{{ data['name'] or data['login'] }}</h2>
             <p><b>Username:</b> {{ data['login'] }}</p>
+
+            {% if data.status and data.status.message %}
+            <p class="user-status">
+                {{ data.status.emojiHTML | safe }} {{ data.status.message }}
+            </p>
+            {% endif %}
+
             <p><b>Bio:</b> {{ data['bio'] or 'No bio' }}</p>
             <p><b>Location:</b> {{ data['location'] or 'Not specified' }}</p>
             <p><b>Followers:</b> <b>{{ data['followers'] }}</b></p>
@@ -23,15 +31,18 @@
         </div>
     </div>
 
-    <!-- Repositories, Charts, Table, and Score go here as before... -->
-    <!-- (copy sections from previously supplied HTML) -->
-
     <!-- Stats Section -->
     <section>
         <h3 class="section-title">Repositories Overview</h3>
-        <div class="stats-row">
-            <div class="stat-card"><b>{{ stats['total_stars'] }}</b><br> Total Stars</div>
-            <div class="stat-card"><b>{{ stats['total_forks'] }}</b><br> Total Forks</div>
+        <div class="stats-overview">
+            <span class="stat-item">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                Total Stars - <b>{{ stats['total_stars'] }}</b>
+            </span>
+            <span class="stat-item">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="3" x2="6" y2="15"></line><circle cx="18" cy="6" r="3"></circle><circle cx="6" cy="18" r="3"></circle><path d="M18 9a9 9 0 0 1-9 9"></path></svg>
+                Total Forks - <b>{{ stats['total_forks'] }}</b>
+            </span>
         </div>
         <h4 class="section-title" style="margin-bottom:10px;">Languages Used:</h4>
         <div>
@@ -43,6 +54,7 @@
         </div>
     </section>
 
+    <!-- Visualizations Section -->
     <section>
         <h3 class="section-title">Repository Visualizations</h3>
         <div class="charts-container">
@@ -52,6 +64,7 @@
         </div>
     </section>
 
+    <!-- Details Section -->
     <section>
         <h3 class="section-title">Repository Details</h3>
         <table>
@@ -76,10 +89,24 @@
         </table>
     </section>
 
-    <div class="score-section" id="score">
-        <h2>Profile Score: {{ score }}</h2>
-        <p>This score is based on your stars, forks, followers, and repository count.</p>
+    <!-- Contribution Graph Section -->
+    <section class="contribution-section">
+        <h3 class="section-title">Contribution Activity</h3>
+        <div class="contribution-graph">
+            <img src="https://ghchart.rshah.org/{{ data['login'] }}" alt="{{ data['login'] }}'s Contribution Graph">
+        </div>
+    </section>
+
+    <!-- Original Score Section -->
+    <h3 class="section-title">Profile Score</h3>
+    <div class="score-display">
+        <span class="score-tier" data-tier="{{ score.tier }}">{{ score.tier }}</span>
+        <div class="score-bar-container">
+            <div class="score-bar" style="width: {{ score.normalized }}%;"></div>
+        </div>
+        <span class="score-value">{{ score.normalized }} / 100</span>
     </div>
+    <p>This score is based on your stars, forks, followers, and repository count.</p>
 
 </div>
 
@@ -94,3 +121,4 @@
 <script src="{{ url_for('static', filename='result.js') }}"></script>
 </body>
 </html>
+
